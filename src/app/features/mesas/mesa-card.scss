@@ -82,3 +82,20 @@
     flex-wrap: wrap;
   }
 }
+
+.mesa--compacta {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  height: auto;
+
+  .mesa__nota,
+  .mesa__acciones {
+    margin-top: 0.4rem;
+  }
+
+  .mesa__acciones {
+    justify-content: center;
+  }
+}

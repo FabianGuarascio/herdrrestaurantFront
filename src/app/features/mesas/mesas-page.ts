@@ -3,15 +3,15 @@ import { Router, RouterOutlet } from '@angular/router';
 
 import { Mesa } from '../../core/models/mesa';
 import { MesasService } from '../../core/services/mesas';
-import { MesaCard } from './mesa-card';
+import { PlanoSalon } from './plano/plano-salon';
 
 /**
- * Pantalla del salon: la grilla de mesas siempre visible, con la comanda de la mesa
+ * Pantalla del salon: el plano con las mesas dibujadas siempre visible, con la comanda de la mesa
  * seleccionada en el panel lateral (ruta hija).
  */
 @Component({
   selector: 'app-mesas-page',
-  imports: [MesaCard, RouterOutlet],
+  imports: [PlanoSalon, RouterOutlet],
   template: `
     <div class="salon">
       <section class="salon__mesas" aria-labelledby="titulo-mesas">
@@ -43,20 +43,14 @@ import { MesaCard } from './mesa-card';
         }
 
         @if (mesas().length > 0) {
-          <ul class="salon__grilla">
-            @for (mesa of mesas(); track mesa.id) {
-              <li>
-                <app-mesa-card
-                  [mesa]="mesa"
-                  [enCurso]="accionEnCurso()"
-                  [seleccionada]="mesa.id === mesaSeleccionada()"
-                  (ocupar)="ocupar(mesa, $event)"
-                  (liberar)="liberar(mesa)"
-                  (verComanda)="verComanda(mesa)"
-                />
-              </li>
-            }
-          </ul>
+          <app-plano-salon
+            [mesas]="mesas()"
+            [enCurso]="accionEnCurso()"
+            [seleccionadaId]="mesaSeleccionada()"
+            (ocupar)="ocupar($event.mesa, $event.comensales)"
+            (liberar)="liberar($event)"
+            (verComanda)="verComanda($event)"
+          />
         }
       </section>
 
