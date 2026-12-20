@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.mesa {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-libre-borde);
+  border-left: 5px solid var(--color-libre-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 0.85rem 1rem;
+  height: 100%;
+
+  &--ocupada {
+    border-color: var(--color-ocupada-borde);
+  }
+
+  &--activa {
+    outline: 2px solid var(--color-accion);
+    outline-offset: 1px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__numero {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+
+  &__estado {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-libre-fondo);
+    color: var(--color-libre-texto);
+    border: 1px solid var(--color-libre-borde);
+
+    &--ocupada {
+      background: var(--color-ocupada-fondo);
+      color: var(--color-ocupada-texto);
+      border-color: var(--color-ocupada-borde);
+    }
+  }
+
+  &__datos {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.6rem 0 0;
+
+    dt {
+      font-size: 0.75rem;
+      color: var(--color-texto-suave);
+      margin: 0;
+    }
+
+    dd {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+  }
+
+  &__nota {
+    margin: 0.6rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+  }
+
+  &__acciones {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+}

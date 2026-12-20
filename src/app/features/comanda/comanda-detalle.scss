@@ -1,0 +1,57 @@
+.comanda {
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+  }
+
+  &__estado {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-libre-fondo);
+    color: var(--color-libre-texto);
+    border: 1px solid var(--color-libre-borde);
+
+    &--cerrada {
+      background: var(--color-ocupada-fondo);
+      color: var(--color-ocupada-texto);
+      border-color: var(--color-ocupada-borde);
+    }
+  }
+
+  &__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    th,
+    td {
+      text-align: left;
+      padding: 0.35rem 0.4rem;
+      border-bottom: 1px solid var(--color-borde);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tfoot th,
+    tfoot td {
+      border-bottom: 0;
+      font-weight: 700;
+    }
+  }
+
+  &__total {
+    font-size: 1rem;
+  }
+}

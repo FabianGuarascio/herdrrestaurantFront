@@ -1,0 +1,23 @@
+.ocupar {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--color-borde);
+
+  &__label {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+    margin-bottom: 0.25rem;
+  }
+
+  &__fila {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  input {
+    width: 5rem;
+  }
+}

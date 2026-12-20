@@ -1,0 +1,43 @@
+:host {
+  display: block;
+  padding: 0.75rem 1.5rem 2rem;
+}
+
+.salon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  gap: 1.5rem;
+  align-items: start;
+
+  &__titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.125rem;
+    }
+  }
+
+  &__grilla {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.9rem;
+  }
+
+  &__panel:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 60rem) {
+  .salon {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

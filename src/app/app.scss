@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.app-header {
+  padding: 1.25rem 1.5rem 0.75rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  &__sub {
+    margin: 0.25rem 0 0;
+    color: var(--color-texto-suave);
+    font-size: 0.875rem;
+  }
+}
