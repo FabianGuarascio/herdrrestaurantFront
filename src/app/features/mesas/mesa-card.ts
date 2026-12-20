@@ -13,26 +13,33 @@ import { OcuparMesaForm } from './ocupar-mesa-form';
   selector: 'app-mesa-card',
   imports: [OcuparMesaForm],
   template: `
-    <article class="mesa" [class.mesa--ocupada]="ocupada()" [class.mesa--activa]="seleccionada()">
-      <header class="mesa__header">
-        <h3 class="mesa__numero">Mesa {{ mesa().numero }}</h3>
-        <span class="mesa__estado" [class.mesa__estado--ocupada]="ocupada()">
-          {{ ocupada() ? 'Ocupada' : 'Libre' }}
-        </span>
-      </header>
+    <article
+      class="mesa"
+      [class.mesa--ocupada]="ocupada()"
+      [class.mesa--activa]="seleccionada()"
+      [class.mesa--compacta]="compacta()"
+    >
+      @if (!compacta()) {
+        <header class="mesa__header">
+          <h3 class="mesa__numero">Mesa {{ mesa().numero }}</h3>
+          <span class="mesa__estado" [class.mesa__estado--ocupada]="ocupada()">
+            {{ ocupada() ? 'Ocupada' : 'Libre' }}
+          </span>
+        </header>
 
-      <dl class="mesa__datos">
-        <div>
-          <dt>Capacidad</dt>
-          <dd>{{ mesa().capacidad }}</dd>
-        </div>
-        @if (ocupada()) {
+        <dl class="mesa__datos">
           <div>
-            <dt>Comensales</dt>
-            <dd>{{ mesa().comensales }}</dd>
+            <dt>Capacidad</dt>
+            <dd>{{ mesa().capacidad }}</dd>
           </div>
-        }
-      </dl>
+          @if (ocupada()) {
+            <div>
+              <dt>Comensales</dt>
+              <dd>{{ mesa().comensales }}</dd>
+            </div>
+          }
+        </dl>
+      }
 
       @if (conComandaAbierta()) {
         <p class="mesa__nota" [id]="notaId()">Tiene una comanda abierta. Cerrala para liberar la mesa.</p>
@@ -87,6 +94,11 @@ export class MesaCard {
   readonly mesa = input.required<Mesa>();
   readonly enCurso = input(false);
   readonly seleccionada = input(false);
+  /**
+   * Modo barra de acciones: oculta numero, estado y datos porque los muestra quien la
+   * contiene (el plano del salon). Las acciones y la nota de comanda abierta se mantienen.
+   */
+  readonly compacta = input(false);
 
   readonly ocupar = output<number>();
   readonly liberar = output<void>();
@@ -101,7 +113,8 @@ export class MesaCard {
     return `mesa-${this.mesa().numero}-nota`;
   }
 
-  protected abrirOcupar(): void {
+  /** Publico para que el plano abra el formulario al clickear el dibujo de la mesa. */
+  abrirOcupar(): void {
     this.ocuparAbierto.set(true);
   }
 

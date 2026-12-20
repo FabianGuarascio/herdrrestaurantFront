@@ -1,0 +1,158 @@
+/*
+ * Colores del dibujo. Todos los trazos y rellenos que transmiten informacion tienen al
+ * menos 3:1 contra el fondo (WCAG 1.4.11); los textos, al menos 4.5:1 (WCAG 1.4.3).
+ */
+:host {
+  --mesa-libre-relleno: var(--color-libre-fondo);
+  --mesa-libre-trazo: #2f7d4c;
+  --mesa-ocupada-relleno: var(--color-ocupada-fondo);
+  --mesa-ocupada-trazo: #b03a3a;
+  --silla-vacia-trazo: #5b6472;
+  --silla-ocupada-relleno: var(--color-ocupada-texto);
+
+  display: block;
+}
+
+.estacion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-radius: var(--radio);
+
+  &--activa {
+    background: rgb(16 69 127 / 7%);
+    outline: 2px solid var(--color-accion);
+    outline-offset: 0;
+  }
+
+  &__mesa {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    width: 100%;
+    padding: 0.4rem 0.5rem 0.5rem;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--color-texto);
+
+    &:hover {
+      background: rgb(255 255 255 / 75%);
+      border-color: var(--color-borde);
+    }
+  }
+
+  /* Alto fijo (el del dibujo mas alto) para que los rotulos queden alineados por fila. */
+  &__dibujo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 92px;
+  }
+
+  &__rotulo {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  &__numero {
+    font-weight: 700;
+  }
+
+  &__estado {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--color-libre-fondo);
+    color: var(--color-libre-texto);
+    border: 1px solid var(--mesa-libre-trazo);
+
+    &--ocupada {
+      background: var(--color-ocupada-fondo);
+      color: var(--color-ocupada-texto);
+      border-color: var(--mesa-ocupada-trazo);
+    }
+  }
+
+  &__detalle {
+    font-size: 0.875rem;
+    color: var(--color-texto-suave);
+  }
+
+  &__comanda {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-accion);
+
+    &::before {
+      content: '';
+      width: 0.6rem;
+      height: 0.75rem;
+      border-radius: 2px;
+      background: var(--color-accion);
+    }
+  }
+}
+
+.dibujo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+
+  &__tablero {
+    fill: var(--mesa-libre-relleno);
+    stroke: var(--mesa-libre-trazo);
+    stroke-width: 2.5;
+  }
+
+  &__silla {
+    fill: var(--color-superficie);
+    stroke: var(--mesa-libre-trazo);
+    stroke-width: 2;
+
+    &--ocupada {
+      fill: var(--silla-ocupada-relleno);
+      stroke: var(--silla-ocupada-relleno);
+    }
+  }
+
+  &--ocupada {
+    .dibujo__tablero {
+      fill: var(--mesa-ocupada-relleno);
+      stroke: var(--mesa-ocupada-trazo);
+    }
+
+    .dibujo__silla:not(.dibujo__silla--ocupada) {
+      stroke: var(--silla-vacia-trazo);
+      stroke-dasharray: 3 2;
+    }
+  }
+
+  &__numero {
+    font-size: 18px;
+    font-weight: 700;
+    fill: var(--color-texto);
+  }
+
+  &__comanda {
+    rect {
+      fill: var(--color-accion);
+    }
+
+    line {
+      stroke: var(--color-accion-texto);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+  }
+}
