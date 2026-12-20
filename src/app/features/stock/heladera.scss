@@ -1,0 +1,92 @@
+// Mueble de la heladera, todo en CSS: carcasa, puerta abierta (interior claro),
+// manija y patas. Los elementos puramente decorativos llevan aria-hidden.
+
+:host {
+  display: block;
+}
+
+.heladera {
+  position: relative;
+  background: #e9edf2;
+  border: 2px solid #8b97a6;
+  border-radius: 1rem 1rem 0.6rem 0.6rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  box-shadow: var(--sombra);
+
+  &__cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding: 0.1rem 0.4rem 0.5rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  &__resumen {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-texto-suave);
+  }
+
+  &__interior {
+    position: relative;
+    background: #f4f9fd;
+    border: 2px solid #b8c6d4;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+    // Luz interior de la heladera.
+    box-shadow: inset 0 6px 12px -6px rgb(255 255 255 / 90%);
+  }
+
+  &__manija {
+    position: absolute;
+    left: 0.3rem;
+    top: 1.5rem;
+    width: 0.35rem;
+    height: 3.5rem;
+    border-radius: 999px;
+    background: #8b97a6;
+  }
+
+  &__estantes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  &__patas {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: -0.55rem;
+    display: flex;
+    justify-content: space-between;
+
+    span {
+      width: 1.25rem;
+      height: 0.5rem;
+      background: #6b7785;
+      border-radius: 0 0 0.25rem 0.25rem;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .heladera,
+  .heladera__interior {
+    border-color: CanvasText;
+  }
+
+  .heladera__manija,
+  .heladera__patas span {
+    background: CanvasText;
+  }
+}

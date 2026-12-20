@@ -5,6 +5,7 @@
   </div>
 
   <p class="stock__leyenda texto-suave">
+    Cada estante dibuja una unidad por cada una en stock (hasta 12; el resto se indica como “+N”).
     “Stock bajo” significa 3 unidades o menos.
   </p>
 
@@ -37,55 +38,21 @@
   }
 
   @if (productos().length > 0) {
-    @for (grupo of grupos(); track grupo.id) {
-      @if (grupo.productos.length > 0) {
-        <section class="stock__grupo" [attr.aria-labelledby]="'grupo-' + grupo.id">
-          <h3 [id]="'grupo-' + grupo.id">{{ grupo.titulo }}</h3>
-          <ul class="stock__lista">
-            @for (producto of grupo.productos; track producto.id) {
-              <li
-                class="producto"
-                [class.producto--sin-stock]="nivel(producto.stock) === 'SIN_STOCK'"
-                [class.producto--bajo]="nivel(producto.stock) === 'BAJO'"
-              >
-                <div class="producto__fila">
-                  <span class="producto__nombre">{{ producto.nombre }}</span>
-                  <span class="producto__cantidad">
-                    {{ producto.stock }} {{ producto.stock === 1 ? 'unidad' : 'unidades' }}
-                  </span>
-                  <span
-                    class="producto__nivel"
-                    [class.producto__nivel--sin-stock]="nivel(producto.stock) === 'SIN_STOCK'"
-                    [class.producto__nivel--bajo]="nivel(producto.stock) === 'BAJO'"
-                  >
-                    {{ textoNivel(producto.stock) }}
-                  </span>
-                  @if (reponiendoId() !== producto.id) {
-                    <button
-                      type="button"
-                      class="producto__accion"
-                      [attr.aria-label]="'Reponer ' + producto.nombre"
-                      (click)="abrirReponer(producto)"
-                    >
-                      Reponer
-                    </button>
-                  }
-                </div>
-
-                @if (reponiendoId() === producto.id) {
-                  <app-reponer-stock-form
-                    [productoId]="producto.id"
-                    [nombreProducto]="producto.nombre"
-                    [enCurso]="ingresandoId() === producto.id"
-                    (confirmar)="reponer(producto, $event)"
-                    (cancelar)="cancelarReponer()"
-                  />
-                }
-              </li>
-            }
-          </ul>
-        </section>
+    <div class="stock__heladeras">
+      @for (grupo of grupos(); track grupo.id) {
+        @if (grupo.productos.length > 0) {
+          <app-heladera
+            [grupoId]="grupo.id"
+            [titulo]="grupo.titulo"
+            [productos]="grupo.productos"
+            [reponiendoId]="reponiendoId()"
+            [ingresandoId]="ingresandoId()"
+            (abrirReponer)="abrirReponer($event)"
+            (reponer)="reponer($event.producto, $event.cantidad)"
+            (cancelarReponer)="cancelarReponer()"
+          />
+        }
       }
-    }
+    </div>
   }
 </section>

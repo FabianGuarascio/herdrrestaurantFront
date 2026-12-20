@@ -1,9 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { Producto } from '../../core/models/producto';
-import { nivelStock, textoNivelStock } from '../../core/services/nivel-stock';
 import { StockService } from '../../core/services/stock';
-import { ReponerStockForm } from './reponer-stock-form';
+import { Heladera } from './heladera';
 
 interface GrupoStock {
   id: string;
@@ -11,10 +10,10 @@ interface GrupoStock {
   productos: Producto[];
 }
 
-/** Pantalla de stock: productos por categoria con su nivel y la reposicion manual. */
+/** Pantalla de stock: una heladera por categoria con el nivel de cada producto y la reposicion manual. */
 @Component({
   selector: 'app-stock-page',
-  imports: [ReponerStockForm],
+  imports: [Heladera],
   templateUrl: './stock-page.html',
   styleUrl: './stock-page.scss',
 })
@@ -37,13 +36,9 @@ export class StockPage {
     { id: 'comidas', titulo: 'Comidas', productos: this.stockService.comidas() },
   ]);
 
-  protected readonly nivel = nivelStock;
-  protected readonly textoNivel = textoNivelStock;
-
   constructor() {
     this.stockService.cargar();
   }
-
 
   protected recargar(): void {
     this.stockService.cargar();
