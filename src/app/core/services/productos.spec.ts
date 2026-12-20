@@ -9,9 +9,9 @@ import { ProductosService } from './productos';
 const URL = `${environment.apiBaseUrl}/api/productos`;
 
 const PRODUCTOS: Producto[] = [
-  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0 },
-  { id: 2, nombre: 'Agua mineral', categoria: 'BEBIDA', precio: 1200.0 },
-  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0 },
+  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0, stock: 24 },
+  { id: 2, nombre: 'Agua mineral', categoria: 'BEBIDA', precio: 1200.0, stock: 24 },
+  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0, stock: 10 },
 ];
 
 describe('ProductosService', () => {

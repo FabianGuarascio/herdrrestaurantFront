@@ -116,7 +116,8 @@ export class ComandaPage {
 
   constructor() {
     this.mesasService.cargarMesas();
-    this.productosService.cargarProductos();
+    // El stock cambia todo el tiempo (otros mozos, reposiciones): se pide fresco al abrir.
+    this.productosService.recargarProductos();
 
     effect(() => {
       const mesaId = this.mesaIdNumero();
@@ -165,13 +166,19 @@ export class ComandaPage {
   /**
    * Si la mesa no tiene comanda abierta se crea con este item; si ya la tiene, se agrega.
    * En los dos casos se pinta la comanda que devuelve el backend, con su total.
+   *
+   * Al terminar, salga bien o mal, se vuelve a pedir el menu: el backend descuenta el stock
+   * al agregar, y un 409 de stock insuficiente significa que el stock que mostramos quedo
+   * viejo (otro mozo lo consumio). El error ya lo muestra `errorAccion` con su `message`.
    */
   protected agregarItem(item: ItemAAgregar): void {
+    const refrescarStock = () => this.productosService.recargarProductos();
+
     const comandaAbierta = this.comanda();
     if (comandaAbierta !== null && comandaAbierta.estado === 'ABIERTA') {
       this.comandasService
         .agregarItem(comandaAbierta.id, item.productoId, item.cantidad)
-        .subscribe();
+        .subscribe({ complete: refrescarStock });
       return;
     }
 
@@ -179,9 +186,12 @@ export class ComandaPage {
     if (mesa === undefined) {
       return;
     }
-    this.comandasService.crear(mesa.id, [item]).subscribe((creada) => {
-      this.comandaCargada = creada.id;
-      this.mesasService.cargarMesas();
+    this.comandasService.crear(mesa.id, [item]).subscribe({
+      next: (creada) => {
+        this.comandaCargada = creada.id;
+        this.mesasService.cargarMesas();
+      },
+      complete: refrescarStock,
     });
   }
 

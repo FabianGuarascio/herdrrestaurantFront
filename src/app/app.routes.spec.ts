@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 const MESAS = `${environment.apiBaseUrl}/api/mesas`;
 const PRODUCTOS = `${environment.apiBaseUrl}/api/productos`;
 const COMANDAS = `${environment.apiBaseUrl}/api/comandas`;
+const STOCK = `${environment.apiBaseUrl}/api/stock`;
 
 const MESA: Mesa = {
   id: 1,
@@ -43,6 +44,19 @@ describe('rutas de la app', () => {
     await harness.fixture.whenStable();
 
     expect((harness.routeNativeElement as HTMLElement).textContent).toContain('Mesa 1');
+  });
+
+  it('abre la pantalla de stock en /stock y pide el stock', async () => {
+    const harness = await RouterTestingHarness.create('/stock');
+    http
+      .expectOne(STOCK)
+      .flush([{ id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0, stock: 24 }]);
+    await harness.fixture.whenStable();
+
+    const texto = (harness.routeNativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('Stock');
+    expect(texto).toContain('Coca-Cola');
+    expect(texto).toContain('24 unidades');
   });
 
   it('abre el panel de la comanda con el id de la mesa de la URL', async () => {

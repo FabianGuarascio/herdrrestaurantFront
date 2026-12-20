@@ -12,5 +12,9 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'stock',
+    loadComponent: () => import('./features/stock/stock-page').then((m) => m.StockPage),
+  },
   { path: '**', redirectTo: 'mesas' },
 ];

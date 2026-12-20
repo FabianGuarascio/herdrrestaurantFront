@@ -17,3 +17,35 @@
     font-size: 0.875rem;
   }
 }
+
+.app-nav {
+  margin-top: 0.75rem;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  a {
+    display: inline-block;
+    padding: 0.4rem 0.85rem;
+    color: var(--color-accion);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &.app-nav__activo {
+      color: var(--color-texto);
+      border-bottom-color: var(--color-accion);
+    }
+  }
+}

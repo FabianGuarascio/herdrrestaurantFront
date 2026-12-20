@@ -1,6 +1,17 @@
 <header class="app-header">
   <h1>Salón</h1>
-  <p class="app-header__sub">Estado de las mesas y comandas</p>
+  <p class="app-header__sub">Estado de las mesas, comandas y stock</p>
+
+  <nav class="app-nav" aria-label="Navegación principal">
+    <ul>
+      <li>
+        <a routerLink="/mesas" routerLinkActive="app-nav__activo" ariaCurrentWhenActive="page">Mesas</a>
+      </li>
+      <li>
+        <a routerLink="/stock" routerLinkActive="app-nav__activo" ariaCurrentWhenActive="page">Stock</a>
+      </li>
+    </ul>
+  </nav>
 </header>
 
 <router-outlet />

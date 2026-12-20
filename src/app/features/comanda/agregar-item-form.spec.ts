@@ -4,8 +4,8 @@ import { Producto } from '../../core/models/producto';
 import { AgregarItemForm, ItemAAgregar } from './agregar-item-form';
 
 const PRODUCTOS: Producto[] = [
-  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0 },
-  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0 },
+  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0, stock: 24 },
+  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0, stock: 10 },
 ];
 
 describe('AgregarItemForm', () => {
@@ -102,6 +102,79 @@ describe('AgregarItemForm', () => {
 
     expect(boton().disabled).toBe(true);
     expect(texto()).toContain('Agregando');
+  });
+
+  it('muestra cuántas unidades quedan de cada producto', async () => {
+    await montar();
+    const opciones = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('option'));
+    expect(opciones.find((o) => o.textContent?.includes('Coca-Cola'))?.textContent).toContain(
+      'quedan 24',
+    );
+  });
+
+  it('deshabilita un producto sin stock y explica el motivo en texto visible', async () => {
+    await montar({
+      productos: [{ ...PRODUCTOS[0], stock: 0 }, PRODUCTOS[1]],
+    });
+    const root = fixture.nativeElement as HTMLElement;
+    const opciones = Array.from(root.querySelectorAll('option'));
+    const coca = opciones.find((o) => o.textContent?.includes('Coca-Cola')) as HTMLOptionElement;
+    const milanesa = opciones.find((o) => o.textContent?.includes('Milanesa')) as HTMLOptionElement;
+
+    expect(coca.disabled).toBe(true);
+    expect(coca.textContent).toContain('sin stock');
+    expect(milanesa.disabled).toBe(false);
+
+    const aviso = root.querySelector('#productos-sin-stock') as HTMLElement;
+    expect(aviso.textContent).toContain('Sin stock, no se pueden pedir:');
+    expect(aviso.textContent).toContain('Coca-Cola');
+    expect(aviso.textContent).not.toContain('Milanesa');
+    expect(root.querySelector('select')?.getAttribute('aria-describedby')).toBe('productos-sin-stock');
+  });
+
+  it('no muestra el aviso de sin stock si todos tienen stock', async () => {
+    await montar();
+    expect((fixture.nativeElement as HTMLElement).querySelector('#productos-sin-stock')).toBeNull();
+  });
+
+  it('no deja pedir más que el stock disponible', async () => {
+    await montar({ productos: [{ ...PRODUCTOS[0], stock: 2 }, PRODUCTOS[1]] });
+    await elegirProducto(0);
+    await escribirCantidad('5');
+
+    expect(boton().disabled).toBe(true);
+    expect(texto()).toContain('Solo quedan 2 unidades de Coca-Cola');
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toContain('cantidad-stock-error');
+
+    boton().click();
+    await fixture.whenStable();
+    expect(emitidos).toEqual([]);
+  });
+
+  it('deja pedir exactamente el stock disponible', async () => {
+    await montar({ productos: [{ ...PRODUCTOS[0], stock: 2 }, PRODUCTOS[1]] });
+    await elegirProducto(0);
+    await escribirCantidad('2');
+
+    expect(boton().disabled).toBe(false);
+    boton().click();
+    await fixture.whenStable();
+    expect(emitidos).toEqual([{ productoId: 1, cantidad: 2 }]);
+  });
+
+  it('revalida contra el stock cuando llega un menú actualizado', async () => {
+    await montar();
+    await elegirProducto(0);
+    await escribirCantidad('5');
+    expect(boton().disabled).toBe(false);
+
+    fixture.componentRef.setInput('productos', [{ ...PRODUCTOS[0], stock: 3 }, PRODUCTOS[1]]);
+    await fixture.whenStable();
+
+    expect(boton().disabled).toBe(true);
+    expect(texto()).toContain('Solo quedan 3 unidades de Coca-Cola');
   });
 
   it('muestra el estado de carga del menú', async () => {

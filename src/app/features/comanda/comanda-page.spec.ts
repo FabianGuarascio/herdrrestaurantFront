@@ -14,8 +14,8 @@ const PRODUCTOS_URL = `${environment.apiBaseUrl}/api/productos`;
 const COMANDAS = `${environment.apiBaseUrl}/api/comandas`;
 
 const PRODUCTOS: Producto[] = [
-  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0 },
-  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0 },
+  { id: 1, nombre: 'Coca-Cola', categoria: 'BEBIDA', precio: 1500.0, stock: 24 },
+  { id: 4, nombre: 'Milanesa con papas', categoria: 'COMIDA', precio: 8500.0, stock: 10 },
 ];
 
 function mesa(parcial: Partial<Mesa> = {}): Mesa {
@@ -137,8 +137,9 @@ describe('ComandaPage', () => {
     req.flush(comanda(), { status: 201, statusText: 'Created' });
     await fixture.whenStable();
 
-    // Tras crear la comanda se refresca el estado de las mesas.
+    // Tras crear la comanda se refresca el estado de las mesas y el stock del menú.
     http.expectOne(MESAS).flush([mesa({ comandaAbiertaId: 5 })]);
+    http.expectOne(PRODUCTOS_URL).flush(PRODUCTOS);
     await fixture.whenStable();
 
     expect(texto()).toContain('Comanda #5');
@@ -156,6 +157,8 @@ describe('ComandaPage', () => {
     expect(req.request.body).toEqual({ productoId: 1, cantidad: 1 });
 
     req.flush(comanda({ total: 4500.0 }));
+    await fixture.whenStable();
+    http.expectOne(PRODUCTOS_URL).flush(PRODUCTOS);
     await fixture.whenStable();
 
     expect(texto()).toContain('4.500,00');
@@ -177,6 +180,8 @@ describe('ComandaPage', () => {
       },
       { status: 409, statusText: 'Conflict' },
     );
+    await fixture.whenStable();
+    http.expectOne(PRODUCTOS_URL).flush(PRODUCTOS);
     await fixture.whenStable();
 
     const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
@@ -225,6 +230,52 @@ describe('ComandaPage', () => {
     await fixture.whenStable();
 
     expect(texto()).toContain('Coca-Cola');
+  });
+
+  it('muestra tal cual el 409 de stock insuficiente y refresca el stock', async () => {
+    await montar(mesa({ comandaAbiertaId: 5 }));
+    http.expectOne(`${COMANDAS}/5`).flush(comanda());
+    await fixture.whenStable();
+
+    await elegirYAgregar(1, '5');
+    http.expectOne(`${COMANDAS}/5/items`).flush(
+      {
+        timestamp: '2026-12-20T01:15:00Z',
+        status: 409,
+        error: 'Conflict',
+        message: 'Stock insuficiente de Coca-Cola: quedan 2, pediste 5',
+        path: '/api/comandas/5/items',
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    await fixture.whenStable();
+
+    const alerta = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alerta?.textContent?.trim()).toContain(
+      'Stock insuficiente de Coca-Cola: quedan 2, pediste 5',
+    );
+    expect(texto()).toContain('3.000,00');
+
+    // Otro mozo consumió stock: el menú se vuelve a pedir y muestra el stock real.
+    http.expectOne(PRODUCTOS_URL).flush([{ ...PRODUCTOS[0], stock: 2 }, PRODUCTOS[1]]);
+    await fixture.whenStable();
+    expect(texto()).toContain('quedan 2');
+  });
+
+  it('muestra deshabilitado y con motivo en texto un producto sin stock', async () => {
+    fixture = TestBed.createComponent(ComandaPage);
+    fixture.componentRef.setInput('mesaId', '1');
+    await fixture.whenStable();
+    http.expectOne(MESAS).flush([mesa()]);
+    http.expectOne(PRODUCTOS_URL).flush([{ ...PRODUCTOS[0], stock: 0 }, PRODUCTOS[1]]);
+    await fixture.whenStable();
+
+    const opcion = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('option'),
+    ).find((o) => o.textContent?.includes('Coca-Cola')) as HTMLOptionElement;
+    expect(opcion.disabled).toBe(true);
+    expect(opcion.textContent).toContain('sin stock');
+    expect(texto()).toContain('Sin stock, no se pueden pedir: Coca-Cola');
   });
 
   it('avisa cuando la mesa de la ruta no existe', async () => {

@@ -1,0 +1,91 @@
+<section class="stock" aria-labelledby="titulo-stock">
+  <div class="stock__titulo">
+    <h2 id="titulo-stock">Stock</h2>
+    <button type="button" [disabled]="cargando()" (click)="recargar()">Actualizar</button>
+  </div>
+
+  <p class="stock__leyenda texto-suave">
+    “Stock bajo” significa 3 unidades o menos.
+  </p>
+
+  <div role="status" class="stock__confirmacion">
+    @if (confirmacion(); as mensaje) {
+      <p>{{ mensaje }}</p>
+    }
+  </div>
+
+  @if (errorIngreso(); as mensaje) {
+    <div class="alerta-error" role="alert">
+      <span>{{ mensaje }}</span>
+      <button type="button" (click)="descartarErrorIngreso()">Entendido</button>
+    </div>
+  }
+
+  @if (error(); as mensaje) {
+    <div class="alerta-error" role="alert">
+      <span>{{ mensaje }}</span>
+      <button type="button" (click)="recargar()">Reintentar</button>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p role="status" class="texto-suave">Cargando stock…</p>
+  }
+
+  @if (!cargando() && !error() && productos().length === 0) {
+    <p class="texto-suave">No hay productos cargados.</p>
+  }
+
+  @if (productos().length > 0) {
+    @for (grupo of grupos(); track grupo.id) {
+      @if (grupo.productos.length > 0) {
+        <section class="stock__grupo" [attr.aria-labelledby]="'grupo-' + grupo.id">
+          <h3 [id]="'grupo-' + grupo.id">{{ grupo.titulo }}</h3>
+          <ul class="stock__lista">
+            @for (producto of grupo.productos; track producto.id) {
+              <li
+                class="producto"
+                [class.producto--sin-stock]="nivel(producto.stock) === 'SIN_STOCK'"
+                [class.producto--bajo]="nivel(producto.stock) === 'BAJO'"
+              >
+                <div class="producto__fila">
+                  <span class="producto__nombre">{{ producto.nombre }}</span>
+                  <span class="producto__cantidad">
+                    {{ producto.stock }} {{ producto.stock === 1 ? 'unidad' : 'unidades' }}
+                  </span>
+                  <span
+                    class="producto__nivel"
+                    [class.producto__nivel--sin-stock]="nivel(producto.stock) === 'SIN_STOCK'"
+                    [class.producto__nivel--bajo]="nivel(producto.stock) === 'BAJO'"
+                  >
+                    {{ textoNivel(producto.stock) }}
+                  </span>
+                  @if (reponiendoId() !== producto.id) {
+                    <button
+                      type="button"
+                      class="producto__accion"
+                      [attr.aria-label]="'Reponer ' + producto.nombre"
+                      (click)="abrirReponer(producto)"
+                    >
+                      Reponer
+                    </button>
+                  }
+                </div>
+
+                @if (reponiendoId() === producto.id) {
+                  <app-reponer-stock-form
+                    [productoId]="producto.id"
+                    [nombreProducto]="producto.nombre"
+                    [enCurso]="ingresandoId() === producto.id"
+                    (confirmar)="reponer(producto, $event)"
+                    (cancelar)="cancelarReponer()"
+                  />
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+</section>
