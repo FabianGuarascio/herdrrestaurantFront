@@ -1,0 +1,167 @@
+// Estante de la heladera. El estado se comunica por varios canales a la vez:
+// cantidad de unidades dibujadas, texto del nivel, borde/fondo del estante y trama
+// rayada cuando esta vacio. Ninguno depende solo del color.
+
+:host {
+  --color-unidad: #2563a8;
+  --color-unidad-tapa: #173f6e;
+  --color-unidad-etiqueta: #e8f0fa;
+  --color-hueco: #9aa8b8;
+  --color-vidrio: #cfe3f3;
+
+  display: block;
+  padding: 0.6rem 0.75rem 0.7rem;
+  border-left: 5px solid var(--color-libre-borde);
+  // El vidrio del estante: la linea sobre la que "apoyan" las unidades.
+  border-bottom: 4px solid var(--color-vidrio);
+  background: var(--color-superficie);
+}
+
+:host([data-nivel='BAJO']) {
+  border-left-color: var(--color-bajo-borde);
+  background: #fffbeb;
+}
+
+:host([data-nivel='SIN_STOCK']) {
+  border-left-color: var(--color-ocupada-borde);
+  background: #fff5f5;
+}
+
+.estante {
+  &__cabecera,
+  &__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__nombre {
+    font-weight: 600;
+  }
+
+  &__cantidad {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  &__vitrina {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.4rem;
+    margin: 0.35rem 0 0.45rem;
+    padding: 0.2rem 0.3rem 0;
+    border-radius: 0.25rem;
+    min-height: 3.2rem;
+  }
+
+  &__dibujo {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    max-width: 18rem;
+    height: auto;
+  }
+
+  &__excedente {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-texto-suave);
+    padding-bottom: 0.15rem;
+  }
+
+  &__nivel {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--color-libre-fondo);
+    color: var(--color-libre-texto);
+    border: 1px solid var(--color-libre-borde);
+
+    &--bajo {
+      background: var(--color-bajo-fondo);
+      color: var(--color-bajo-texto);
+      border-color: var(--color-bajo-borde);
+    }
+
+    &--sin-stock {
+      background: var(--color-ocupada-fondo);
+      color: var(--color-ocupada-texto);
+      border-color: var(--color-ocupada-borde);
+    }
+  }
+}
+
+// Estante vacio: trama rayada, se distingue aunque no se perciban los colores.
+:host([data-nivel='SIN_STOCK']) .estante__vitrina {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    rgb(194 80 80 / 18%) 6px 8px
+  );
+}
+
+.estante__dibujo[data-forma='vianda'] {
+  --color-unidad: #a4501b;
+  --color-unidad-tapa: #5e2d0d;
+  --color-unidad-etiqueta: #fdf0e4;
+}
+
+.unidad--llena {
+  .unidad__cuerpo {
+    fill: var(--color-unidad);
+  }
+
+  .unidad__tapa {
+    fill: var(--color-unidad-tapa);
+  }
+
+  .unidad__etiqueta {
+    fill: var(--color-unidad-etiqueta);
+  }
+}
+
+// Lugar libre en el estante: solo el contorno punteado.
+.unidad--vacia {
+  .unidad__cuerpo,
+  .unidad__tapa {
+    fill: none;
+    stroke: var(--color-hueco);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+
+  .unidad__etiqueta {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :host {
+    border-left-color: CanvasText;
+  }
+
+  .unidad--llena {
+    .unidad__cuerpo,
+    .unidad__tapa {
+      fill: CanvasText;
+    }
+
+    .unidad__etiqueta {
+      fill: Canvas;
+    }
+  }
+
+  .unidad--vacia {
+    .unidad__cuerpo,
+    .unidad__tapa {
+      stroke: GrayText;
+    }
+  }
+}

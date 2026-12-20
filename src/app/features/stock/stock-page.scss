@@ -1,7 +1,7 @@
 :host {
   display: block;
   padding: 0.75rem 1.5rem 2rem;
-  max-width: 48rem;
+  max-width: 64rem;
 }
 
 .stock {
@@ -31,78 +31,13 @@
     border: 1px solid var(--color-libre-borde);
   }
 
-  &__grupo {
-    margin-bottom: 1.25rem;
-
-    h3 {
-      margin: 0 0 0.5rem;
-      font-size: 1rem;
-    }
-  }
-
-  &__lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  // Las dos heladeras lado a lado si entran; si no, una debajo de la otra.
+  &__heladeras {
     display: grid;
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    align-items: start;
+    gap: 1.75rem 1.5rem;
+    padding-bottom: 0.75rem;
   }
 }
 
-.producto {
-  background: var(--color-superficie);
-  border: 1px solid var(--color-borde);
-  border-left: 5px solid var(--color-libre-borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-  padding: 0.6rem 0.85rem;
-
-  &--bajo {
-    border-left-color: var(--color-bajo-borde);
-  }
-
-  &--sin-stock {
-    border-left-color: var(--color-ocupada-borde);
-  }
-
-  &__fila {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  &__nombre {
-    font-weight: 600;
-    flex: 1 1 10rem;
-  }
-
-  &__cantidad {
-    font-variant-numeric: tabular-nums;
-    min-width: 6rem;
-  }
-
-  &__nivel {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: var(--color-libre-fondo);
-    color: var(--color-libre-texto);
-    border: 1px solid var(--color-libre-borde);
-
-    &--bajo {
-      background: var(--color-bajo-fondo);
-      color: var(--color-bajo-texto);
-      border-color: var(--color-bajo-borde);
-    }
-
-    &--sin-stock {
-      background: var(--color-ocupada-fondo);
-      color: var(--color-ocupada-texto);
-      border-color: var(--color-ocupada-borde);
-    }
-  }
-}
